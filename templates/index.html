@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPINION ANALYSIS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alert-container">
+        {% for category, message in messages %}
+          <div class="alert alert-custom alert-{{ category }} animate-bounce-in" role="alert">
+            <i class="bi bi-stars me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="container py-5">
+        <h1 class="section-title text-center mb-5" style="font-size: 40px">REVIEW ANALYSIS</h1>
+
+        <div class="input-card shadow-soft glow-gold p-5 mb-5 animate-in">
+            <form method="POST">
+                <div class="mb-4">
+                    <label class="input-label">What is the review about?</label>
+                    <input type="text" class="form-control-custom" name="title" placeholder="TITLE..." required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-9 mb-4">
+                        <label class="input-label">Review content:</label>
+                        <textarea class="form-control-custom" name="content" rows="2" placeholder="YOUR REVIEW..." required></textarea>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <label class="input-label">Location:</label>
+                        <input type="text" class="form-control-custom" name="location" placeholder="CITY...">
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn-search-circle shadow-soft">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <h2 class="section-title text-center mb-5" style="font-size: 40px">Recent Analyses</h2>
+
+        {% if opinions %}
+            <div class="opinions-list">
+                {% for op in opinions %}
+                <div class="result-card shadow-soft p-4 mb-4 animate-up">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="sentiment-tag-wrapper">
+                            <span class="sentiment-badge badge-{{ op.sentiment_class }}">
+                                <span class="dot"></span> {{ op.sentiment_label }}
+                            </span>
+                        </div>
+                        <div class="score-text">SCORE: {{ op.score }}</div>
+                    </div>
+
+                    <h3 class="opinion-title">{{ op.title }}</h3>
+                    <p class="opinion-content">"{{ op.content }}"</p>
+                    
+                    {% if op.location %}
+                    <div class="location-info mb-2">
+                        <i class="bi bi-geo-alt"></i> <span class="text-muted">{{ op.location.address }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <div class="tags">
+                            {% if op.entities %}
+                                {% for entity in op.entities %}
+                                    <span class="tag">#{{ entity }}</span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        {% if op.location %}
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ op.location.lat }},{{ op.location.lng }}" 
+                           target="_blank" class="btn-map-pill">
+                            <i class="bi bi-geo-alt-fill me-1"></i> View on map
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

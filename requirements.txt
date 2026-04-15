@@ -1,0 +1,5 @@
+flask
+google-cloud-language
+bleach
+python-dotenv
+googlemaps
